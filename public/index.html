@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Livraria T.I. Expert | Dashboard Final</title>
+    <title>Livraria T.I. Expert | Dashboard Analítico</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -19,7 +19,6 @@
             --border-color: #334155;
         }
 
-        /* 1. CORREÇÃO DO SCROLL: Removido overflow:hidden do body */
         * {
             margin: 0;
             padding: 0;
@@ -32,6 +31,7 @@
             color: var(--text-color);
             display: flex;
             min-height: 100vh;
+            overflow: hidden;
         }
 
         aside {
@@ -40,18 +40,16 @@
             border-right: 1px solid var(--border-color);
             padding: 2rem;
             position: fixed;
-            /* Sidebar fixa para não sumir no scroll */
             height: 100vh;
+            z-index: 10;
         }
 
         main {
             flex: 1;
             margin-left: 260px;
-            /* Compensa a sidebar fixa */
             padding: 2.5rem;
-            min-height: 100vh;
+            height: 100vh;
             overflow-y: auto;
-            /* Habilita scroll no conteúdo */
         }
 
         .container {
@@ -74,6 +72,7 @@
             display: block;
             border-radius: 8px;
             cursor: pointer;
+            transition: 0.3s;
         }
 
         nav a:hover,
@@ -88,7 +87,6 @@
             gap: 2rem;
         }
 
-        /* Grid de Cards */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -108,10 +106,9 @@
             margin-top: 0.5rem;
         }
 
-        /* 2. FIX DO EFEITO ELÁSTICO: Containers de gráfico com altura fixa */
         .analytics-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
             gap: 1.5rem;
         }
 
@@ -119,19 +116,15 @@
             height: 350px;
             position: relative;
             width: 100%;
-        }
-
-        .full-width {
-            grid-column: span 2;
+            margin-top: 1rem;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 1rem;
-            background: var(--card-bg);
+            background: rgba(30, 41, 59, 0.5);
             border-radius: 8px;
-            overflow: hidden;
         }
 
         th,
@@ -139,12 +132,6 @@
             padding: 1rem;
             text-align: left;
             border-bottom: 1px solid var(--border-color);
-        }
-
-        th {
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-muted);
-            font-size: 0.8rem;
         }
 
         input,
@@ -165,31 +152,19 @@
             font-weight: bold;
             cursor: pointer;
             border: none;
-        }
-
-        .tag {
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            background: rgba(56, 189, 248, 0.1);
-            color: var(--primary-color);
-        }
-
-        .low-stock {
-            color: var(--danger-color);
-            background: rgba(239, 68, 68, 0.1);
+            margin-top: 1.5rem;
         }
     </style>
 </head>
 
 <body>
     <aside>
-        <h1 style="margin-bottom: 2rem; color: var(--primary-color);">LIVRARIA T.I.</h1>
+        <h1 style="margin-bottom: 2rem; color: var(--primary-color); font-size: 1.5rem;">LIVRARIA T.I.</h1>
         <nav>
             <ul>
                 <li><a onclick="navegarPara('view-dashboard')" id="link-dashboard">Visão Geral</a></li>
-                <li><a onclick="navegarPara('view-inventario')" id="link-inventario">Inventário</a></li>
                 <li><a onclick="navegarPara('view-analitico')" id="link-analitico">Analítico</a></li>
+                <li><a onclick="navegarPara('view-inventario')" id="link-inventario">Inventário</a></li>
             </ul>
         </nav>
     </aside>
@@ -197,29 +172,30 @@
     <main>
         <div class="container">
             <div id="view-dashboard" class="page-view">
-                <h2>Visão Geral do Estoque</h2>
+                <h2>Dashboard de Ativos</h2>
                 <div class="stats-grid">
                     <div class="card">
-                        <h3>Patrimônio</h3>
+                        <h3>Patrimônio Total</h3>
                         <div class="value" id="card-financeiro">R$ 0,00</div>
                     </div>
                     <div class="card">
-                        <h3>Títulos</h3>
+                        <h3>Títulos em Acervo</h3>
                         <div class="value" id="card-titulos">0</div>
                     </div>
                     <div class="card">
-                        <h3>Alertas</h3>
+                        <h3>Alertas de Stock</h3>
                         <div class="value" id="card-alertas" style="color:var(--danger-color)">0</div>
                     </div>
                 </div>
                 <div class="card">
-                    <input type="text" id="search-input" placeholder="Digite para filtrar...">
+                    <input type="text" id="search-input" placeholder="Pesquisar por título ou autor..."
+                        oninput="buscarLivros(this.value)">
                     <table id="tabela-livros">
                         <thead>
                             <tr>
                                 <th>Título</th>
                                 <th>Preço</th>
-                                <th>Estoque</th>
+                                <th>Stock</th>
                                 <th>Categoria</th>
                             </tr>
                         </thead>
@@ -229,35 +205,39 @@
             </div>
 
             <div id="view-analitico" class="page-view">
-                <h2>Análise Avançada</h2>
+                <h2>Inteligência de Dados (BI)</h2>
                 <div class="analytics-grid">
-                    <div class="card full-width">
-                        <h3>📈 Tendência Temporal</h3>
+                    <div class="card">
+                        <h3>📈 Evolução Temporal (Nielsen)</h3>
                         <div class="chart-box"><canvas id="chartTemporal"></canvas></div>
                     </div>
-                    <div class="card">
-                        <h3>💰 Capital por Categoria</h3>
-                        <div class="chart-box"><canvas id="chartPatrimonio"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3>💡 Diagnóstico</h3>
-                        <p id="texto-analitico" style="margin-top: 1rem; line-height: 1.6; color: var(--text-muted);">
+
+                    <div class="card" id="card-diagnostico" style="border-left: 4px solid var(--primary-color);">
+                        <h3>💡 Inteligência de Negócio</h3>
+                        <p id="texto-analitico"
+                            style="margin-top: 1rem; line-height: 1.6; color: var(--text-muted); font-style: italic;">
+                            Analisando dados...
                         </p>
+                    </div>
+
+                    <div class="card">
+                        <h3>📊 Exposição de Capital por Categoria (Provost)</h3>
+                        <div class="chart-box"><canvas id="chartPatrimonio"></canvas></div>
                     </div>
                 </div>
             </div>
 
             <div id="view-inventario" class="page-view">
                 <h2>Novo Cadastro</h2>
-                <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <div class="card" style="max-width: 600px; margin: 0 auto;">
                     <form id="book-form">
-                        <input type="text" id="form-titulo" placeholder="Título" required>
+                        <input type="text" id="form-titulo" placeholder="Título do Livro" required>
                         <input type="text" id="form-autor" placeholder="Autor" required>
                         <input type="text" id="form-isbn" placeholder="ISBN" required>
-                        <input type="number" id="form-preco" placeholder="Preço" step="0.01" required>
-                        <input type="number" id="form-quantidade" placeholder="Quantidade" required>
+                        <input type="number" id="form-preco" placeholder="Preço (R$)" step="0.01" required>
+                        <input type="number" id="form-quantidade" placeholder="Quantidade Inicial" required>
                         <select id="form-categoria" required></select>
-                        <button type="submit" id="btn-submit">CADASTRAR LIVRO</button>
+                        <button type="submit">CADASTRAR NO SISTEMA</button>
                     </form>
                 </div>
             </div>
@@ -266,15 +246,12 @@
 
     <script>
         const API_BASE = '/api';
-        let chartPat = null;
-        let chartTemp = null;
-
-        // Registrar plugin globalmente
+        let chartPat = null; let chartTemp = null;
         Chart.register(ChartDataLabels);
 
         const formatMoney = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+        const formatDate = (isoStr) => new Date(isoStr).toLocaleDateString('pt-BR');
 
-        // 3. CARGA INICIAL: Agora chama buscarLivros() sem parâmetros para trazer tudo
         function navegarPara(viewId) {
             document.querySelectorAll('.page-view').forEach(v => v.style.display = 'none');
             document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
@@ -283,28 +260,23 @@
             const linkId = 'link-' + viewId.replace('view-', '');
             if (document.getElementById(linkId)) document.getElementById(linkId).classList.add('active');
 
-            if (viewId === 'view-dashboard') {
-                carregarDashboard();
-                buscarLivros(); // Traz todos os dados ao entrar
-            }
+            if (viewId === 'view-dashboard') { carregarDashboard(); buscarLivros(''); }
             if (viewId === 'view-analitico') carregarAnaliseCompleta();
             if (viewId === 'view-inventario') carregarCategorias();
         }
 
-        async function buscarLivros() {
-            const termo = document.getElementById('search-input').value;
+        async function buscarLivros(termo = '') {
             try {
                 const res = await fetch(`${API_BASE}/livros/busca?q=${encodeURIComponent(termo)}`);
                 const livros = await res.json();
-                const tbody = document.querySelector('#tabela-livros tbody');
-                tbody.innerHTML = livros.map(l => `
+                document.querySelector('#tabela-livros tbody').innerHTML = livros.map(l => `
                     <tr>
-                        <td style="font-weight:bold;">${l.titulo}</td>
+                        <td style="font-weight:600;">${l.titulo}</td>
                         <td>${formatMoney(l.preco)}</td>
-                        <td><span class="tag ${l.quantidade < 5 ? 'low-stock' : ''}">${l.quantidade}</span></td>
+                        <td><span style="padding:4px 8px; border-radius:4px; background:${l.quantidade < 5 ? 'rgba(239,68,68,0.2)' : 'rgba(56,189,248,0.2)'}">${l.quantidade}</span></td>
                         <td>${l.categoria_nome || 'Geral'}</td>
                     </tr>`).join('');
-            } catch (e) { console.error(e); }
+            } catch (e) { console.error("Erro ao carregar livros:", e); }
         }
 
         async function carregarAnaliseCompleta() {
@@ -321,49 +293,34 @@
 
                 if (dadosA.length > 0) {
                     const top = dadosA.reduce((p, c) => p.valor_imobilizado > c.valor_imobilizado ? p : c);
-                    document.getElementById('texto-analitico').innerText = `A categoria ${top.categoria} possui o maior valor investido.`;
+                    const total = dadosA.reduce((acc, curr) => acc + curr.valor_imobilizado, 0);
+                    const percent = ((top.valor_imobilizado / total) * 100).toFixed(1);
+
+                    document.getElementById('texto-analitico').innerHTML = `
+                        Sua maior exposição financeira está na categoria <strong>${top.categoria}</strong>, 
+                        representando <strong>${percent}%</strong> do capital imobilizado total 
+                        (${formatMoney(top.valor_imobilizado)}).
+                    `;
                 }
-            } catch (e) { console.error(e); }
+            } catch (e) { console.error("Erro analítico:", e); }
         }
 
         function renderizarPatrimonio(dados) {
             const ctx = document.getElementById('chartPatrimonio').getContext('2d');
             if (chartPat) chartPat.destroy();
             chartPat = new Chart(ctx, {
-                type: 'bar', // Alterado de doughnut para bar (Melhor comparação)
+                type: 'bar',
                 data: {
                     labels: dados.map(d => d.categoria),
-                    datasets: [{
-                        label: 'Capital Imobilizado',
-                        data: dados.map(d => d.valor_imobilizado),
-                        backgroundColor: ['#38bdf8', '#fb7185', '#818cf8', '#34d399', '#a78bfa'],
-                        borderRadius: 4
-                    }]
+                    datasets: [{ label: 'Valor Imobilizado', data: dados.map(d => d.valor_imobilizado), backgroundColor: '#38bdf8', borderRadius: 5 }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false },
-                        datalabels: {
-                            color: '#fff',
-                            anchor: 'end',
-                            align: 'top',
-                            formatter: (value) => formatMoney(value),
-                            font: { weight: 'bold' }
-                        }
+                        datalabels: { align: 'end', anchor: 'end', color: '#fff', formatter: (v) => formatMoney(v) },
+                        tooltip: { enabled: true }
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { color: '#94a3b8', callback: (v) => formatMoney(v) },
-                            grid: { color: '#334155' }
-                        },
-                        x: {
-                            ticks: { color: '#f8fafc' },
-                            grid: { display: false }
-                        }
-                    }
+                    scales: { y: { beginAtZero: true, grid: { color: '#334155' } } }
                 }
             });
         }
@@ -374,10 +331,14 @@
             chartTemp = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: dados.map(d => d.data.split('-').reverse().join('/')), // Formata YYYY-MM-DD para DD/MM/AAAA
-                    datasets: [{ label: 'Saldo de Estoque', data: dados.map(d => d.saldo_diario), borderColor: '#38bdf8', fill: true, backgroundColor: 'rgba(56,189,248,0.1)', tension: 0.3 }]
+                    labels: dados.map(d => formatDate(d.data)),
+                    datasets: [{ label: 'Saldo de Stock Diário', data: dados.map(d => d.saldo_diario), borderColor: '#fb7185', backgroundColor: 'rgba(251, 113, 133, 0.1)', fill: true, tension: 0.4 }]
                 },
-                options: { responsive: true, maintainAspectRatio: false }
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { tooltip: { mode: 'index', intersect: false } },
+                    scales: { x: { grid: { display: false } }, y: { grid: { color: '#334155' } } }
+                }
             });
         }
 
@@ -390,8 +351,9 @@
         }
 
         async function carregarCategorias() {
-            const cats = [{ id: 1, nome: 'Python' }, { id: 2, nome: 'IA' }, { id: 3, nome: 'Web Dev' }, { id: 4, nome: 'DevOps' }, { id: 5, nome: 'Banco de Dados' }];
-            document.getElementById('form-categoria').innerHTML = '<option value="">Selecione...</option>' + cats.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+            const cats = [{ id: 1, nome: 'Python' }, { id: 2, nome: 'IA' }, { id: 3, nome: 'Web Dev' }, { id: 4, nome: 'DevOps' }];
+            document.getElementById('form-categoria').innerHTML = '<option value="">Seleccione...</option>' +
+                cats.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
         }
 
         document.getElementById('book-form').addEventListener('submit', async (e) => {
@@ -405,10 +367,9 @@
                 categoria_id: parseInt(document.getElementById('form-categoria').value)
             };
             const res = await fetch(`${API_BASE}/livros`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(livro) });
-            if (res.ok) { alert("Cadastrado!"); e.target.reset(); navegarPara('view-dashboard'); }
+            if (res.ok) { alert("Livro registado com sucesso!"); e.target.reset(); navegarPara('view-dashboard'); }
         });
 
-        document.getElementById('search-input').addEventListener('input', buscarLivros);
         window.onload = () => navegarPara('view-dashboard');
     </script>
 </body>

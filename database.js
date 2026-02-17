@@ -9,7 +9,7 @@ const { open } = require('sqlite');
  */
 async function setupDatabase() {
     const db = await open({
-        filename: './estoque_ti.db',
+        filename: './estoque_ti.db', // NOTA: Na Vercel, o sistema de arquivos é Read-Only (exceto /tmp). A persistência aqui é efêmera ou somente leitura.
         driver: sqlite3.Database
     });
 
